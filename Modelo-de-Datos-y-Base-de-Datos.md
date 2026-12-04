@@ -1,34 +1,50 @@
-Para garantizar la consistencia de la información y evitar redundancias, la estructura de la base de datos de SmartBooking Solutions fue diseñada cumpliendo con la Tercera Forma Normal (3FN).
+# Modelo de Datos y Base de Datos
 
-🧩 Entidades Principales
-Tabla usuario:
-Almacena los datos de los clientes y administradores registrados en la plataforma.
+La base de datos de **SmartBooking Coworking** se gestiona en **MySQL** (`reserva`) mediante los modelos y migraciones de Django (`0001` a `0004`), siguiendo criterios de normalización (3FN) y consistencia referencial.
 
-id (INT, Primary Key, Autoincremental): Identificador único del usuario.
+## Entidades Principales
 
-nombre (VARCHAR, Not Null): Nombre y apellido del usuario o cliente.
+### Tabla `api_usuario` (`Usuario`)
+Almacena las cuentas de clientes y administradores registradas en la plataforma.
 
-email (VARCHAR, Unique, Not Null): Correo electrónico utilizado para la autenticación y contacto.
+- `id` (`INT`, `PRIMARY KEY`, autoincremental): Identificador único del usuario.
+- `nombre` (`VARCHAR`, `NOT NULL`): Nombre y apellido del usuario o cliente.
+- `email` (`VARCHAR`, `UNIQUE`, `NOT NULL`): Correo electrónico utilizado para autenticación y contacto.
+- `telefono` (`VARCHAR`, opcional): Teléfono de contacto del usuario.
+- `password` (`VARCHAR`, `NOT NULL`): Contraseña almacenada con hash seguro (`make_password`).
+- `rol` (`VARCHAR`, por defecto `'cliente'`): Define el perfil de acceso (`cliente` o `admin`).
 
-password (VARCHAR, Not Null): Credencial de acceso cifrada.
+### Tabla `api_reserva` (`Reserva`)
+Registra los turnos de reserva de la sala única de coworking.
 
-rol (VARCHAR, Default 'cliente'): Define los permisos dentro del sistema (Administrador o Cliente).
+- `id` (`INT`, `PRIMARY KEY`, autoincremental): Identificador único de la reserva.
+- `fecha` (`DATE`, `NOT NULL`): Día asignado para el uso de la sala.
+- `hora_inicio` (`TIME`, `NOT NULL`): Hora de inicio del bloque reservado.
+- `hora_fin` (`TIME`, `NOT NULL`): Hora de finalización del turno (`hora_fin > hora_inicio`).
+- `estado` (`VARCHAR`, por defecto `'Confirmada'`): Estado de la reserva (`Confirmada`, `Cancelada`, etc.).
+- `usuario_id` (`INT`, `FOREIGN KEY` -> `api_usuario.id`, `ON DELETE PROTECT`): Usuario titular de la reserva.
 
-Tabla reserva:
-Registra las operaciones de reserva de la sala de coworking.
+### Tabla `api_tokenusuario` (`TokenUsuario`)
+Almacena los tokens de autenticación emitidos para los usuarios.
 
-id (INT, Primary Key, Autoincremental): Identificador único de la reserva.
+- `id` (`INT`, `PRIMARY KEY`, autoincremental): Identificador del registro de token.
+- `key` (`VARCHAR`, `UNIQUE`, `NOT NULL`): Clave del token enviada en la cabecera `Authorization: Token <key>`.
+- `creado` (`DATETIME`, `NOT NULL`): Fecha y hora de creación del token.
+- `usuario_id` (`INT`, `UNIQUE`, `FOREIGN KEY` -> `api_usuario.id`, `ON DELETE CASCADE`): Relación `1:1` con el usuario autenticado.
 
-fecha (DATE, Not Null): Día asignado para el uso de la sala.
+## Relaciones
 
-hora_inicio (TIME, Not Null): Hora de inicio del bloque reservado.
+- **Usuario — Reserva (`1:N`):** Un `Usuario` puede tener múltiples `Reserva`, y cada `Reserva` pertenece a un único `Usuario`. La eliminación está protegida con `PROTECT` (`on_delete=models.PROTECT`) para evitar perder el historial de reservas.
+- **Usuario — TokenUsuario (`1:1`):** Cada `Usuario` posee su registro de token asociado en `api_tokenusuario`.
 
-hora_fin (TIME, Not Null): Hora de finalización del turno.
+## Modelo Relacional
 
-estado (VARCHAR, Default 'Confirmada'): Estado actual de la reserva (Confirmada, Cancelada, Pendiente).
+- `api_usuario` (**id** [PK], nombre, email [UQ], telefono, password, rol)
+- `api_reserva` (**id** [PK], fecha, hora_inicio, hora_fin, estado, **usuario_id** [FK -> api_usuario.id, PROTECT])
+- `api_tokenusuario` (**id** [PK], key [UQ], creado, **usuario_id** [FK -> api_usuario.id, UQ])
 
-usuario_id (INT, Foreign Key): Clave foránea que vincula la reserva con el usuario que la solicitó.
+## Diagramas
 
-🔗 Relación
-Tipo: Uno a Muchos (1:N). Un Usuario puede realizar múltiples registros de Reservas a lo largo del tiempo, pero cada Reserva pertenece de forma exclusiva a un único Usuario.
-<img width="142" height="527" alt="DER_reserva drawio" src="https://github.com/user-attachments/assets/bed4e334-8125-4f84-970a-048ea17e2840" />
+- **DER (`img/DER_reserva.png`):** Diagrama Entidad-Relación del modelo de datos.
+- **Modelo Relacional:** Esquema relacional con claves primarias y foráneas (incluir imagen/captura en la Wiki).
+- **Diagrama de clases simplificado:** Clases principales de backend (`Usuario`, `Reserva`, `TokenUsuario`, serializers, viewsets, autenticación) y frontend (`AuthService`, `ApiService`, `authInterceptor`, componentes de login, registro, reservas y gestión de usuarios).
