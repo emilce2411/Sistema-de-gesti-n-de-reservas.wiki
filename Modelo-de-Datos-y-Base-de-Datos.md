@@ -48,3 +48,6 @@ Almacena los tokens de autenticación emitidos para los usuarios.
 - **DER (`img/DER_reserva.png`):** Diagrama Entidad-Relación del modelo de datos.
 - **Modelo Relacional:** Esquema relacional con claves primarias y foráneas (incluir imagen/captura en la Wiki).
 - **Diagrama de clases simplificado:** Clases principales de backend (`Usuario`, `Reserva`, `TokenUsuario`, serializers, viewsets, autenticación) y frontend (`AuthService`, `ApiService`, `authInterceptor`, componentes de login, registro, reservas y gestión de usuarios).
+<img width="535" height="727" alt="Captura de pantalla 2026-12-04 161659" src="https://github.com/user-attachments/assets/48a0eee2-4103-4f6c-8d1d-5b35b6fb9c05" />
+<img width="960" height="731" alt="Captura de pantalla 2026-12-04 164908" src="https://github.com/user-attachments/assets/55cf8bb0-58f9-42f7-a146-64fc1b55c3a8" />
+<img width="1536" height="1024" alt="Diagrama de Clases SmartBooking Coworking" src="https://github.com/user-attachments/assets/8c4f6d62-a61d-41b5-9fb3-22258086be57" />
